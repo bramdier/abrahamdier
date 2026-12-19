@@ -2,12 +2,10 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SLIDE_COUNT } from "../data/slides.js";
 
-export function initHorizontalScroll({ onProgress, onSlideChange, reducedMotion, lenis }) {
-  const wrapper = document.querySelector(".scroll-wrapper");
-  const track = document.querySelector(".scroll-track");
+export function initVerticalScroll({ onProgress, onSlideChange, reducedMotion, lenis }) {
   const sections = gsap.utils.toArray(".scroll-section");
 
-  if (!wrapper || !track || sections.length === 0) {
+  if (sections.length === 0) {
     return { scrollToSlide: () => {}, getActiveIndex: () => 0, pause: () => {}, resume: () => {} };
   }
 
@@ -19,45 +17,51 @@ export function initHorizontalScroll({ onProgress, onSlideChange, reducedMotion,
     e.preventDefault();
   }
 
-  function getScrollDistance() {
-    return Math.max(track.scrollWidth - window.innerWidth, 0);
+  function getScrollY() {
+    return lenis?.scroll ?? window.scrollY;
   }
 
-  function indexFromProgress(progress) {
-    const clamped = gsap.utils.clamp(0, 1, progress);
-    return Math.round(clamped * (SLIDE_COUNT - 1));
+  function getMaxScroll() {
+    return Math.max(document.documentElement.scrollHeight - window.innerHeight, 0);
   }
 
-  const tween = gsap.to(track, {
-    x: () => -getScrollDistance(),
-    ease: "none",
-    scrollTrigger: {
-      trigger: wrapper,
-      pin: true,
-      scrub: reducedMotion ? 0.3 : 1,
-      end: () => "+=" + getScrollDistance(),
-      invalidateOnRefresh: true,
-      anticipatePin: 1,
-      onUpdate(self) {
-        if (isPaused) return;
+  function getProgress() {
+    const maxScroll = getMaxScroll();
+    if (maxScroll <= 0) return 0;
+    return gsap.utils.clamp(0, 1, getScrollY() / maxScroll);
+  }
 
-        onProgress?.(self.progress);
+  function getActiveIndexFromScroll() {
+    const marker = getScrollY() + window.innerHeight * 0.4;
+    let index = 0;
 
-        const nextIndex = indexFromProgress(self.progress);
-        if (nextIndex !== activeIndex) {
-          activeIndex = nextIndex;
-          onSlideChange?.(activeIndex);
-        }
-      },
-    },
-  });
+    sections.forEach((section, i) => {
+      if (section.offsetTop <= marker) {
+        index = i;
+      }
+    });
+
+    return index;
+  }
+
+  function emitScrollState() {
+    if (isPaused) return;
+
+    onProgress?.(getProgress());
+
+    const nextIndex = getActiveIndexFromScroll();
+    if (nextIndex !== activeIndex) {
+      activeIndex = nextIndex;
+      onSlideChange?.(activeIndex);
+    }
+  }
 
   function scrollToSlide(index, immediate = false) {
-    const progress = SLIDE_COUNT <= 1 ? 0 : gsap.utils.clamp(0, SLIDE_COUNT - 1, index) / (SLIDE_COUNT - 1);
-    const st = tween.scrollTrigger;
-    if (!st) return;
+    const targetIndex = gsap.utils.clamp(0, SLIDE_COUNT - 1, index);
+    const section = sections[targetIndex];
+    if (!section) return;
 
-    const targetScroll = st.start + (st.end - st.start) * progress;
+    const targetScroll = section.offsetTop;
 
     if (lenis) {
       lenis.scrollTo(targetScroll, { immediate });
@@ -78,17 +82,11 @@ export function initHorizontalScroll({ onProgress, onSlideChange, reducedMotion,
     });
   }
 
-  ScrollTrigger.addEventListener("refreshInit", () => {
-    gsap.set(track, { x: 0 });
-  });
-
-  window.addEventListener("resize", () => ScrollTrigger.refresh());
-
   function pause() {
     if (isPaused) return;
 
     isPaused = true;
-    lockedScrollY = lenis?.scroll ?? window.scrollY;
+    lockedScrollY = getScrollY();
 
     window.addEventListener("wheel", preventScroll, { passive: false });
     window.addEventListener("touchmove", preventScroll, { passive: false });
@@ -113,10 +111,22 @@ export function initHorizontalScroll({ onProgress, onSlideChange, reducedMotion,
     isPaused = false;
   }
 
+  if (lenis) {
+    lenis.on("scroll", emitScrollState);
+  } else {
+    window.addEventListener("scroll", emitScrollState, { passive: true });
+  }
+
+  window.addEventListener("resize", () => {
+    ScrollTrigger.refresh();
+    emitScrollState();
+  });
+
+  emitScrollState();
+
   return {
     scrollToSlide,
     getActiveIndex: () => activeIndex,
-    scrollTrigger: tween.scrollTrigger,
     pause,
     resume,
     isPaused: () => isPaused,

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Admin · Abraham Dier Spiez</title>
+  <link rel="icon" href="/logo_a.png" type="image/png" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&amp;family=Inter:wght@400;500&amp;family=Space+Grotesk:wght@400;500;700&amp;display=swap"
+    rel="stylesheet" />
+</head>
+<body class="admin-body">
+  <main class="admin-shell">
+    <p class="admin-kicker label-text">Content manager</p>
+    <h1 class="admin-title">Sign in</h1>
+    <p class="admin-copy">Use your Supabase account to manage Work and Built.</p>
+
+    <section id="admin-login" class="admin-card">
+      <form id="admin-login-form" class="admin-form">
+        <label class="admin-label" for="admin-email">Email</label>
+        <input id="admin-email" name="email" type="email" autocomplete="username" required />
+
+        <label class="admin-label" for="admin-password">Password</label>
+        <input id="admin-password" name="password" type="password" autocomplete="current-password" required />
+
+        <p id="admin-error" class="admin-error" hidden></p>
+        <button class="admin-button" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <section id="admin-panel" class="admin-card" hidden>
+      <p class="admin-copy">Signed in as <strong id="admin-user-email"></strong></p>
+      <button id="admin-sign-out" class="admin-button admin-button--ghost" type="button">Sign out</button>
+    </section>
+  </main>
+  <script type="module" src="/src/admin/main.js"></script>
+</body>
+</html>

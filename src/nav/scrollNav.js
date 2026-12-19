@@ -1,11 +1,6 @@
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 import { getProjectById } from "../data/projects.js";
 import { SLIDES } from "../data/slides.js";
 import { isHashNavSuppressed, replaceHash } from "./hashState.js";
-
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
 export function initScrollNav({ scrollToSlide, getActiveIndex, projectModal }) {
   const sections = document.querySelectorAll(".scroll-section");
@@ -70,10 +65,10 @@ export function initScrollNav({ scrollToSlide, getActiveIndex, projectModal }) {
     }
 
     const current = getActiveIndex();
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+    if (e.key === "ArrowDown" || e.key === "PageDown") {
       e.preventDefault();
       scrollToSlide(current + 1);
-    } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+    } else if (e.key === "ArrowUp" || e.key === "PageUp") {
       e.preventDefault();
       scrollToSlide(current - 1);
     }
@@ -88,9 +83,6 @@ export function initScrollNav({ scrollToSlide, getActiveIndex, projectModal }) {
       requestAnimationFrame(() => {
         scrollToSlide(hashIndex, true);
         updateUI(hashIndex);
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          animateSlideContent(hashIndex);
-        }
       });
     } else {
       updateUI(getActiveIndex());
@@ -103,30 +95,6 @@ export function initScrollNav({ scrollToSlide, getActiveIndex, projectModal }) {
     onSlideChange(index) {
       if (projectModal?.isOpen?.()) return;
       updateUI(index);
-      animateSlideContent(index);
     },
   };
-}
-
-function animateSlideContent(index) {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
-
-  const section = document.querySelectorAll(".scroll-section")[index];
-  if (!section) return;
-
-  const items = section.querySelectorAll(".slide-content > *");
-  gsap.fromTo(
-    items,
-    { opacity: 0, y: 24 },
-    {
-      opacity: 1,
-      y: 0,
-      duration: 0.7,
-      stagger: 0.08,
-      ease: "power2.out",
-      overwrite: "auto",
-    }
-  );
 }

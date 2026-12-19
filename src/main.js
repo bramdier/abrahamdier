@@ -6,7 +6,7 @@ import { getProjectById } from "./data/projects.js";
 import { loadLayout } from "./layout/loadLayout.js";
 import { initProjectModal } from "./modal/projectModal.js";
 import { initScrollNav } from "./nav/scrollNav.js";
-import { initHorizontalScroll } from "./scroll/horizontalScroll.js";
+import { initVerticalScroll } from "./scroll/verticalScroll.js";
 import { createLenis } from "./scroll/lenisSetup.js";
 import { renderProjectLists } from "./ui/renderProjectLists.js";
 import { initContactFloat } from "./ui/contactFloat.js";
@@ -37,7 +37,7 @@ async function bootstrap() {
 
   let nav;
 
-  const scroll = initHorizontalScroll({
+  const scroll = initVerticalScroll({
     reducedMotion,
     lenis,
     onProgress(progress) {

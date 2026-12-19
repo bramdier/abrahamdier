@@ -33,5 +33,11 @@ export default defineConfig({
   build: {
     outDir: "public",
     emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        main: resolve("index.html"),
+        admin: resolve("admin.html"),
+      },
+    },
   },
 });
