@@ -13,8 +13,8 @@
 <body class="admin-body">
   <main class="admin-shell">
     <p class="admin-kicker label-text">Content manager</p>
-    <h1 class="admin-title">Sign in</h1>
-    <p class="admin-copy">Use your Supabase account to manage Work and Built.</p>
+    <h1 class="admin-title" id="admin-heading">Sign in</h1>
+    <p class="admin-copy" id="admin-intro">Use your Supabase account to manage Work and Built.</p>
 
     <section id="admin-login" class="admin-card">
       <form id="admin-login-form" class="admin-form">
@@ -29,9 +29,62 @@
       </form>
     </section>
 
-    <section id="admin-panel" class="admin-card" hidden>
-      <p class="admin-copy">Signed in as <strong id="admin-user-email"></strong></p>
-      <button id="admin-sign-out" class="admin-button admin-button--ghost" type="button">Sign out</button>
+    <section id="admin-panel" hidden>
+      <div class="admin-toolbar">
+        <p class="admin-copy">Signed in as <strong id="admin-user-email"></strong></p>
+        <button id="admin-sign-out" class="admin-button admin-button--ghost" type="button">Sign out</button>
+      </div>
+
+      <div class="admin-tabs" role="tablist" aria-label="CMS sections">
+        <button type="button" class="admin-tab is-active" data-collection="work" role="tab" aria-selected="true">Work</button>
+        <button type="button" class="admin-tab" data-collection="built" role="tab" aria-selected="false">Built</button>
+      </div>
+
+      <section class="admin-card admin-section-card">
+        <h2 class="admin-subtitle">Section text</h2>
+        <form id="admin-section-form" class="admin-form">
+          <label class="admin-label" for="section-label">Label</label>
+          <input id="section-label" name="label" type="text" required />
+          <label class="admin-label" for="section-range">Range / subtitle</label>
+          <input id="section-range" name="range_text" type="text" required />
+          <button class="admin-button" type="submit">Save section</button>
+        </form>
+      </section>
+
+      <section class="admin-card">
+        <div class="admin-list-head">
+          <h2 class="admin-subtitle" id="admin-list-title">Work projects</h2>
+          <button id="admin-add" class="admin-button" type="button">Add project</button>
+        </div>
+        <p id="admin-status" class="admin-status" hidden></p>
+        <ul id="admin-project-list" class="admin-project-list"></ul>
+      </section>
+
+      <section id="admin-editor" class="admin-card" hidden>
+        <h2 class="admin-subtitle" id="admin-editor-title">Edit project</h2>
+        <form id="admin-project-form" class="admin-form">
+          <input type="hidden" name="original_id" />
+          <label class="admin-label" for="project-id">ID</label>
+          <input id="project-id" name="id" type="text" required />
+          <label class="admin-label" for="project-title">Title</label>
+          <input id="project-title" name="title" type="text" required />
+          <label class="admin-label" for="project-company">Company</label>
+          <input id="project-company" name="company" type="text" />
+          <label class="admin-label" for="project-year">Year</label>
+          <input id="project-year" name="year" type="number" />
+          <label class="admin-label" for="project-description">Description</label>
+          <textarea id="project-description" name="description" rows="5" required></textarea>
+          <label class="admin-label" for="project-tags">Tags</label>
+          <input id="project-tags" name="tags" type="text" placeholder="Logistics, Web" />
+          <label class="admin-label" for="project-link">Link</label>
+          <input id="project-link" name="link" type="url" />
+          <p id="admin-editor-error" class="admin-error" hidden></p>
+          <div class="admin-editor-actions">
+            <button class="admin-button" type="submit">Save project</button>
+            <button id="admin-cancel" class="admin-button admin-button--ghost" type="button">Cancel</button>
+          </div>
+        </form>
+      </section>
     </section>
   </main>
   <script type="module" src="/src/admin/main.js"></script>

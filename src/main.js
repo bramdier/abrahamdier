@@ -2,7 +2,7 @@ import "lenis/dist/lenis.css";
 import "./input.css";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { getProjectById } from "./data/projects.js";
+import { getProjectById, loadProjects } from "./data/projects.js";
 import { loadLayout } from "./layout/loadLayout.js";
 import { initProjectModal } from "./modal/projectModal.js";
 import { initScrollNav } from "./nav/scrollNav.js";
@@ -20,6 +20,7 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matc
 
 async function bootstrap() {
   await loadLayout();
+  await loadProjects();
   initRamIcon(document.getElementById("ram-icon"), { reducedMotion });
   renderProjectLists();
   const closeWhatsappPicker = initWhatsappPicker();

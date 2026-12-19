@@ -1,10 +1,8 @@
 import gsap from "gsap";
 import { BUILT_SLIDE_INDEX, WORK_SLIDE_INDEX } from "../data/slides.js";
-import { BUILT_PROJECTS, getProjectById } from "../data/projects.js";
+import { getProjectById, isBuiltProject } from "../data/projects.js";
 import { replaceHash } from "../nav/hashState.js";
 import { ModalSceneManager } from "../webgl/ModalSceneManager.js";
-
-const BUILT_IDS = new Set(BUILT_PROJECTS.map((p) => p.id));
 
 function setModalOpenClass(active) {
   document.documentElement.classList.toggle("modal-open", active);
@@ -176,7 +174,7 @@ export function initProjectModal({ scroll, scrollToSlide, reducedMotion }) {
     if (!project) return false;
     if (isOpen) return true;
 
-    const slideIndex = BUILT_IDS.has(hash) ? BUILT_SLIDE_INDEX : WORK_SLIDE_INDEX;
+    const slideIndex = isBuiltProject(hash) ? BUILT_SLIDE_INDEX : WORK_SLIDE_INDEX;
     scrollToSlide?.(slideIndex, true);
 
     requestAnimationFrame(() => {
