@@ -1,4 +1,5 @@
 import { supabase } from "../lib/supabaseClient.js";
+import { getProjectImageUrl, sortProjectImages } from "../lib/projectImages.js";
 
 const FALLBACK_WORK = [
   {
@@ -185,7 +186,25 @@ function sortProjects(projects) {
   });
 }
 
-function normalizeProject(row) {
+function normalizeImage(row) {
+  return {
+    id: row.id,
+    project_id: row.project_id,
+    storage_path: row.storage_path,
+    alt: row.alt ?? "",
+    sort_order: row.sort_order ?? 0,
+    created_at: row.created_at ?? null,
+    url: getProjectImageUrl(row.storage_path),
+  };
+}
+
+function imagesForProject(projectId, imageRows) {
+  return sortProjectImages(
+    (imageRows ?? []).filter((image) => image.project_id === projectId).map(normalizeImage)
+  );
+}
+
+function normalizeProject(row, imageRows = []) {
   return {
     id: row.id,
     collection: row.collection,
@@ -196,6 +215,7 @@ function normalizeProject(row) {
     tags: Array.isArray(row.tags) ? row.tags : [],
     link: row.link || null,
     sort_order: row.sort_order ?? 0,
+    images: imagesForProject(row.id, imageRows),
   };
 }
 
@@ -220,11 +240,15 @@ export function isBuiltProject(id) {
 }
 
 export async function loadProjects() {
-  const [{ data: projectRows, error: projectError }, { data: sectionRows, error: sectionError }] =
-    await Promise.all([
-      supabase.from("projects").select("*").order("sort_order", { ascending: true }),
-      supabase.from("project_sections").select("*"),
-    ]);
+  const [
+    { data: projectRows, error: projectError },
+    { data: sectionRows, error: sectionError },
+    { data: imageRows, error: imageError },
+  ] = await Promise.all([
+    supabase.from("projects").select("*").order("sort_order", { ascending: true }),
+    supabase.from("project_sections").select("*"),
+    supabase.from("project_images").select("*").order("sort_order", { ascending: true }),
+  ]);
 
   if (projectError || sectionError || !projectRows?.length) {
     workProjects = [...FALLBACK_WORK];
@@ -233,7 +257,7 @@ export async function loadProjects() {
     return { workProjects, builtProjects, sections, source: "fallback" };
   }
 
-  const normalized = projectRows.map(normalizeProject);
+  const normalized = projectRows.map((row) => normalizeProject(row, imageError ? [] : imageRows));
   workProjects = sortProjects(normalized.filter((project) => project.collection === "work"));
   builtProjects = sortProjects(normalized.filter((project) => project.collection === "built"));
 

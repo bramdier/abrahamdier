@@ -21,11 +21,65 @@ export function initProjectModal({ scroll, scrollToSlide, reducedMotion }) {
   const tagsEl = modal.querySelector(".project-modal__tags");
   const linkEl = modal.querySelector(".project-modal__link");
   const contentEl = modal.querySelector(".project-modal__content");
+  const carouselEl = modal.querySelector(".project-carousel");
+  const carouselImage = modal.querySelector(".project-carousel__image");
+  const carouselStatus = modal.querySelector(".project-carousel__status");
+  const carouselDots = modal.querySelector(".project-carousel__dots");
+  const carouselPrev = modal.querySelector("[data-carousel-prev]");
+  const carouselNext = modal.querySelector("[data-carousel-next]");
 
   const modalWebgl = canvas && !reducedMotion ? new ModalSceneManager(canvas, { reducedMotion }) : null;
 
   let isOpen = false;
   let lastTrigger = null;
+  let carouselImages = [];
+  let carouselIndex = 0;
+  let touchStartX = 0;
+
+  function renderCarousel() {
+    if (!carouselEl || !carouselImage) return;
+
+    const hasImages = carouselImages.length > 0;
+    carouselEl.hidden = !hasImages;
+    modal.classList.toggle("project-modal--has-carousel", hasImages);
+    if (!hasImages) {
+      carouselImage.removeAttribute("src");
+      carouselImage.alt = "";
+      carouselDots?.replaceChildren();
+      return;
+    }
+
+    const current = carouselImages[carouselIndex];
+    carouselImage.src = current.url;
+    carouselImage.alt = current.alt || titleEl.textContent || "Project image";
+    if (carouselStatus) {
+      carouselStatus.textContent = `${carouselIndex + 1} / ${carouselImages.length}`;
+    }
+
+    const showNav = carouselImages.length > 1;
+    if (carouselPrev) carouselPrev.hidden = !showNav;
+    if (carouselNext) carouselNext.hidden = !showNav;
+    if (carouselDots) {
+      carouselDots.hidden = !showNav;
+      carouselDots.replaceChildren();
+      carouselImages.forEach((image, index) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "project-carousel__dot";
+        dot.classList.toggle("is-active", index === carouselIndex);
+        dot.setAttribute("aria-label", `Show image ${index + 1}`);
+        dot.setAttribute("aria-selected", String(index === carouselIndex));
+        dot.addEventListener("click", () => showCarouselImage(index));
+        carouselDots.appendChild(dot);
+      });
+    }
+  }
+
+  function showCarouselImage(index) {
+    if (carouselImages.length === 0) return;
+    carouselIndex = (index + carouselImages.length) % carouselImages.length;
+    renderCarousel();
+  }
 
   function populate(project) {
     const metaParts = [project.company, project.year != null ? String(project.year) : null].filter(Boolean);
@@ -33,6 +87,10 @@ export function initProjectModal({ scroll, scrollToSlide, reducedMotion }) {
     titleEl.textContent = project.title;
     descEl.textContent = project.description;
     tagsEl.textContent = project.tags?.join(" · ") ?? "";
+
+    carouselImages = (project.images ?? []).filter((image) => image.url);
+    carouselIndex = 0;
+    renderCarousel();
 
     if (project.link) {
       linkEl.href = project.link;
@@ -113,10 +171,13 @@ export function initProjectModal({ scroll, scrollToSlide, reducedMotion }) {
     }
 
     modal.classList.remove("project-modal--visible");
+    modal.classList.remove("project-modal--has-carousel");
     modal.hidden = true;
     modal.setAttribute("aria-hidden", "true");
     setModalOpenClass(false);
     isOpen = false;
+    carouselImages = [];
+    carouselIndex = 0;
 
     scroll?.resume?.();
 
@@ -135,6 +196,15 @@ export function initProjectModal({ scroll, scrollToSlide, reducedMotion }) {
     if (e.key === "Escape") {
       e.preventDefault();
       close();
+      return;
+    }
+    if (!isOpen || carouselImages.length < 2) return;
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      showCarouselImage(carouselIndex - 1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      showCarouselImage(carouselIndex + 1);
     }
   }
 
@@ -165,6 +235,16 @@ export function initProjectModal({ scroll, scrollToSlide, reducedMotion }) {
   });
 
   closeBtn?.addEventListener("click", close);
+  carouselPrev?.addEventListener("click", () => showCarouselImage(carouselIndex - 1));
+  carouselNext?.addEventListener("click", () => showCarouselImage(carouselIndex + 1));
+  carouselEl?.addEventListener("touchstart", (e) => {
+    touchStartX = e.changedTouches[0]?.clientX ?? 0;
+  }, { passive: true });
+  carouselEl?.addEventListener("touchend", (e) => {
+    const delta = (e.changedTouches[0]?.clientX ?? 0) - touchStartX;
+    if (Math.abs(delta) < 40 || carouselImages.length < 2) return;
+    showCarouselImage(carouselIndex + (delta < 0 ? 1 : -1));
+  });
   modal.addEventListener("click", (e) => {
     if (e.target === modal) close();
   });

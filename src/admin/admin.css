@@ -78,6 +78,77 @@
   font: inherit;
 }
 
+.admin-form input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.admin-images {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0.4rem 0 0.8rem;
+}
+
+.admin-images__head {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.admin-images__hint {
+  margin: 0;
+  color: #44474c;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.admin-file {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.7rem 1rem;
+  background: #f4f3f2;
+  color: #041627;
+  font-family: "Space Grotesk", sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.admin-image-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-image {
+  display: grid;
+  gap: 0.45rem;
+  padding: 0.5rem;
+  background: #f4f3f2;
+}
+
+.admin-image img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: #ffffff;
+}
+
+.admin-image__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
 .admin-form textarea {
   resize: vertical;
 }

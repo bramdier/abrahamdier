@@ -748,6 +748,88 @@
     color: #ffffff;
   }
 
+  .project-modal--has-carousel .project-modal__content {
+    width: min(52rem, calc(100vw - 3rem));
+  }
+
+  .project-carousel {
+    margin: 0 0 1.5rem;
+  }
+
+  .project-carousel[hidden] {
+    display: none;
+  }
+
+  .project-carousel__viewport {
+    position: relative;
+    overflow: hidden;
+    background: rgba(250, 249, 248, 0.06);
+    aspect-ratio: 16 / 10;
+    max-height: min(38vh, 22rem);
+  }
+
+  .project-carousel__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #041627;
+  }
+
+  .project-carousel__controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.75rem;
+  }
+
+  .project-carousel__nav {
+    width: 2.4rem;
+    height: 2.4rem;
+    border: 1px solid rgba(250, 249, 248, 0.28);
+    background: transparent;
+    color: #faf9f8;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .project-carousel__nav:hover,
+  .project-carousel__nav:focus-visible {
+    border-color: #fc9174;
+    color: #fc9174;
+  }
+
+  .project-carousel__status {
+    margin: 0;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(250, 249, 248, 0.7);
+  }
+
+  .project-carousel__dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+  }
+
+  .project-carousel__dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(250, 249, 248, 0.28);
+    cursor: pointer;
+  }
+
+  .project-carousel__dot.is-active {
+    background: #fc9174;
+  }
+
   .project-modal__description {
     font-size: 1rem;
     line-height: 1.7;
@@ -863,6 +945,14 @@
     .project-modal__title {
       font-size: clamp(1.45rem, 7vw, 2rem);
       padding-right: 2rem;
+    }
+
+    .project-modal--has-carousel .project-modal__content {
+      width: calc(100vw - 1.5rem);
+    }
+
+    .project-carousel__viewport {
+      max-height: min(34vh, 16rem);
     }
   }
 }

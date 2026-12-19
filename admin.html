@@ -78,6 +78,18 @@
           <input id="project-tags" name="tags" type="text" placeholder="Logistics, Web" />
           <label class="admin-label" for="project-link">Link</label>
           <input id="project-link" name="link" type="url" />
+
+          <div class="admin-images">
+            <div class="admin-images__head">
+              <p class="admin-label">Images</p>
+              <p class="admin-images__hint">JPG, PNG, WEBP, or GIF. Up to 12 images, 5 MB each. Order is the carousel order.</p>
+            </div>
+            <label class="admin-file" for="project-images">Add images</label>
+            <input id="project-images" name="images" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple />
+            <p id="admin-images-status" class="admin-status" hidden></p>
+            <ul id="admin-image-list" class="admin-image-list"></ul>
+          </div>
+
           <p id="admin-editor-error" class="admin-error" hidden></p>
           <div class="admin-editor-actions">
             <button class="admin-button" type="submit">Save project</button>
